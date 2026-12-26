@@ -1,0 +1,21 @@
+# Keeps Teepot's free Supabase database from being paused.
+# Every Monday, Wednesday and Friday it asks the database to write down the time. It can't see or change anything else.
+# The key below is the public one that is already in the web page. It is not a secret.
+name: Keep Teepot awake
+on:
+  schedule:
+    - cron: '23 18 * * 1,3,5'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  nudge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Nudge the database
+        run: |
+          answer=$(curl -sS --max-time 30 --retry 4 --retry-delay 20 --retry-all-errors --fail-with-body -X POST \
+            'https://ffqepzqidgminvxbfkxt.supabase.co/rest/v1/rpc/nudge' \
+            -H 'apikey: sb_publishable_33NlWQe7GaQetnXtcIGgIw_isxmeml6')
+          echo "The database said: $answer"
+          test "$answer" = '"awake"'
