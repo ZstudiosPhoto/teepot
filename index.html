@@ -636,7 +636,7 @@ async pdf(v){if(v!=='keep'){pdFile=null;pdKind=v==='pay'?'pay':'results'}const r
 pddots(){pdDots=!pdDots;pdFile=null;A.pdf('keep')},
 pdgo(){if(!pdFile)return;navigator.share({files:[pdFile],title:pdFile.name}).then(()=>sheet(),e=>{if(e?.name!=='AbortError')A.pddl()})},
 pddl(){if(!pdFile)return;const a=document.createElement('a'),u=URL.createObjectURL(pdFile);a.href=u;a.download=pdFile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);sheet();toast('Saved to your downloads')},
-tab(v){$('toast').classList.remove('on');if(v==='score'&&S.me?.g!=null&&S.g!==S.me.g)goG(S.me.g);S.tab=v;ten=false;draw(1)},
+tab(v){$('toast').classList.remove('on');if(v==='score'&&S.me?.g!=null&&S.g!==S.me.g)goG(S.me.g);if(v==='settle')S.sut=calc().fin||!S.round.live?'out':'in';S.tab=v;ten=false;draw(1)},
 async enterCode(from){const c=(from||$('j-c').value).replace(/[^a-z0-9]/gi,'').toUpperCase();if(c.length<6)return toast('Enter the round code');
  await working(async()=>{let u;try{u=(await sb.auth.getSession()).data.session?.user;if(!u?.is_anonymous){const a=await sb.auth.signInAnonymously();if(a.error)throw a.error;u=a.data.user}}catch(e){return toast(e?.status===429?'Too many phones just joined from here. Try again in a few minutes':'Can’t reach Teepot. Check your connection')}
   const id=await rpc('join_round',{code:c});if(id===undefined)return;if(!id)return toast('No round has that code. Check it and try again');S=blank();S.rid=id;S.uid=u.id;S.tab='score';user=u;
