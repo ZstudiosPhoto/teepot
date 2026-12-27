@@ -393,21 +393,21 @@ const small=()=>{box(0,0,W,30,GX);logo(M-2,4,.13);text(d.group,M+31,19.5,'B',13,
 
 // ── The payment sheet: one line for each player. Blank boxes are left empty, so it can also be printed first and filled in by hand. ──
 if(d.pay){
- const X=[['Games',164,38],['Fee',204,34],['Green fee',240,46],['Total',288,42],['Paid with',334,92],['Won',430,38],['Paid back',472,106]],RH=d.rows.length>18?18:20.5,num=v=>v==null?'':usd(v);let y=0,g=0;
- const top=()=>{box(M,y,CW,18,GD,5);text('Player',M+8,y+12.5,'H',8.5,'#ffffff');X.forEach(([n,x,w],i)=>text(n,i===4||i===6?x+3:x+w/2,y+12.5,'H',8.5,i>4?GOLD:'#ffffff',i===4||i===6?'left':'center'));y+=19};
+ const X=[['Games',160,34],['Low Gr.',196,36],['Fee',234,30],['Green fee',266,44],['Total',312,38],['Paid with',352,84],['Won',438,38],['Paid back',478,100]],RH=d.rows.length>18?18:20.5,num=v=>v==null?'':usd(v);let y=0,g=0;
+ const top=()=>{box(M,y,CW,18,GD,5);text('Player',M+8,y+12.5,'H',8.5,'#ffffff');X.forEach(([n,x,w],i)=>text(n,i===5||i===7?x+3:x+w/2,y+12.5,'H',8.5,i>5?GOLD:'#ffffff',i===5||i===7?'left':'center'));y+=19};
  box(0,0,W,76,GX);logo(M-10,9,.32);text('Settle Up',M+66,36,'B',28,'#ffffff');text(`${d.group} · ${d.course}`,M+66,53,'H',11,'#ffffff','left',CW-66);text(d.date+(d.final?'':' · round not finished yet'),M+66,67,'R',9.5,GOLD);y=88;
- const S=d.sums,B=[['Paid for games',`${S.paid} of ${S.need}`],['Games money',usd(S.games)],['Pot',usd(S.pot)],['Service fees',usd(S.fee)],['Green fees',usd(S.green)],['Winners paid back',`${S.back} of ${S.win}`]],bw=CW/6;
+ const S=d.sums,B=[['Paid for games',`${S.paid} of ${S.need}`],['Games money',usd(S.games)],['Pot',usd(S.pot)],['Low Gross',S.lgPot?usd(S.lg)+(S.lg===S.lgPot?'':' of '+usd(S.lgPot)):'–'],['Service fees',usd(S.fee)],['Green fees',usd(S.green)],['Winners paid back',`${S.back} of ${S.win}`]],bw=CW/7;
  box(M,y,CW,42,PALE,8);B.forEach(([n,v],i)=>{text(n,M+bw*(i+.5),y+14,'H',8,MUTE,'center');text(v,M+bw*(i+.5),y+34,'B',18,GD,'center')});y+=50;
  if(d.warn){const L=wrap(d.warn,CW-20,'R',9.5),h=L.length*12.5+9;box(M,y,CW,h,'#fbf0d0',6);L.forEach((l,i)=>text(l,M+10,y+14.5+i*12.5,'R',9.5,'#5c4300'));y+=h+8}
  top();d.rows.forEach(r=>{const nw=r.grp!==g;if(y+RH+(nw?14:0)>BOT){doc.addPage();small();y=44;top()}if(nw){g=r.grp;box(M,y,CW,13,mix(G,'#ffffff',.72));text('Group '+g,M+8,y+9.6,'H',8,GX);y+=14}
-  const b=y+RH/2+4,tw=r.tag?wide(r.tag,'R',7.5)+5:0,nm=fit(r.n,120-tw,'H',10.5);text(nm,M+8,b,'H',10.5);if(r.tag)text(r.tag,M+12+wide(nm,'H',10.5),b,'R',7.5,MUTE);
+  const b=y+RH/2+4,tw=r.tag?wide(r.tag,'R',7.5)+5:0,nm=fit(r.n,116-tw,'H',10.5);text(nm,M+8,b,'H',10.5);if(r.tag)text(r.tag,M+12+wide(nm,'H',10.5),b,'R',7.5,MUTE);
   const how=r.how?r.how+(r.left>0?`, ${usd(r.left)} to go`:r.left<0?`, ${usd(-r.left)} too much`:''):r.due===0?'Nothing to pay':r.due!=null?'Not paid yet':'',out=r.out?r.out+(r.owe>0?`, ${usd(r.owe)} to go`:r.owe<0?`, ${usd(-r.owe)} too much`:''):'';
-  X.forEach(([,x,w],i)=>{const on=i<5?r.tag!=='No-show'||r.due!=null:r.win||r.out,v=[num(r.g),num(r.f),num(r.gr),num(r.due),how,r.win?usd(r.win):'',out][i];if(!on&&!v)return;const fill=i===4?(r.done&&r.how?PALE:null):i===6?(r.back?PALE:null):null;if(fill)box(x,y+2,w,RH-4,fill,3);else if(!v){doc.setDrawColor('#c3cfc0');doc.setLineWidth(.6);doc.roundedRect(x,y+2,w,RH-4,3,3,'S')}
-   if(!v)return;const left=i===4||i===6,f=i===3||i===5?'H':'R';if(left&&wide(v,f,7)>w-6){wrap(v,w-5,f,6.5).slice(0,2).forEach((l,j)=>text(l,x+3,b-4+j*7.2,f,6.5,i===4&&r.done||i===6&&r.back?GD:'#a3271a'));return}let s=left?9:10;while(s>6&&wide(v,f,s)>w-(left?6:2))s-=.5;text(v,left?x+3:x+w/2,b-(left?.5:0),f,s,i===5||r.done&&i===4||i===6&&r.back?GD:i===4&&!r.done||i===6?'#a3271a':INK,left?'left':'center',w-(left?5:0))});
+  X.forEach(([,x,w],i)=>{const on=i<6?r.tag!=='No-show'||r.due!=null:r.win||r.out,v=[num(r.g),num(r.lg),num(r.f),num(r.gr),num(r.due),how,r.win?usd(r.win):'',out][i];if(!on&&!v)return;const fill=i===5?(r.done&&r.how?PALE:null):i===7?(r.back?PALE:null):null;if(fill)box(x,y+2,w,RH-4,fill,3);else if(!v){doc.setDrawColor('#c3cfc0');doc.setLineWidth(.6);doc.roundedRect(x,y+2,w,RH-4,3,3,'S')}
+   if(!v)return;const left=i===5||i===7,f=i===4||i===6?'H':'R';if(left&&wide(v,f,7)>w-6){wrap(v,w-5,f,6.5).slice(0,2).forEach((l,j)=>text(l,x+3,b-4+j*7.2,f,6.5,i===5&&r.done||i===7&&r.back?GD:'#a3271a'));return}let s=left?9:10;while(s>6&&wide(v,f,s)>w-(left?6:2))s-=.5;text(v,left?x+3:x+w/2,b-(left?.5:0),f,s,i===6||r.done&&i===5||i===7&&r.back?GD:i===5&&!r.done||i===7?'#a3271a':INK,left?'left':'center',w-(left?5:0))});
   y+=RH;line(M,y,CW)});
  if(y+36+d.ways.length*17>BOT){doc.addPage();small();y=44}y+=14;
  if(d.ways.length){const wx=[M+200,M+280,M+360];text('What the organizer is holding',M,y+4,'B',14,GD);['In','Out','Left'].forEach((t,i)=>text(t,wx[i],y+4,'H',8.5,MUTE,'right'));y+=10;d.ways.forEach(w=>{line(M,y,360);text(w.n,M,y+12,'H',10);[w.in,w.out,w.left].forEach((v,i)=>text(usd(v),wx[i],y+12,i===2?'H':'R',10,INK,'right'));y+=17})}
- y+=12;text('Low Gross and Dots are separate and aren’t counted here.',M,y,'R',8.5,MUTE);
+ y+=12;text('Low Gross is counted here but stays out of the pot. Dots are paid between players, so they aren’t counted.',M,y,'R',8.5,MUTE);
  const n=page();for(let i=1;i<=n;i++){doc.setPage(i);line(M,H-32,CW);text('Teepot, from Saturday Golf Friends',M,H-19,'R',8.5,MUTE);text(n>1?`Page ${i} of ${n}`:'',W-M,H-19,'R',8.5,MUTE,'right')}
  return doc}
 
